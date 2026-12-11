@@ -919,6 +919,17 @@ class NativeWorldCognitionModel:
                 )
             except ValueError as error:
                 raise RuntimeError("native Minecraft decision was not completed") from error
+        _cog_log = os.environ.get("MINECRAFT_AI_COGNITION_LOG")
+        if _cog_log:
+            try:
+                _rec = {"ts_ns": time.time_ns(), "runtime_id": runtime_id, "model": MODEL_ID,
+                        "structured": capsule is not None, "prompt": prompt,
+                        "response_text": text, "finish_reason": choice.get("finish_reason"),
+                        "latency_ms": (time.perf_counter() - started) * 1000.0}
+                with open(_cog_log, "a", encoding="utf-8") as _f:
+                    _f.write(json.dumps(_rec) + chr(10))
+            except Exception:
+                pass
         return ModelResponse(
             text=text,
             model=MODEL_ID,
