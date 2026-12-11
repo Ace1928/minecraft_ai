@@ -936,8 +936,23 @@ class NativeWorldCognitionModel:
             latency_ms=(time.perf_counter() - started) * 1000.0,
         )
 
+    def _log_cognition_failure(self, error, structured):
+        _log = os.environ.get("MINECRAFT_AI_COGNITION_LOG")
+        if _log:
+            try:
+                _rec = {"ts_ns": time.time_ns(), "model": MODEL_ID,
+                        "structured": structured, "error": repr(error)[:400]}
+                with open(_log, "a", encoding="utf-8") as _f:
+                    _f.write(json.dumps(_rec) + chr(10))
+            except Exception:
+                pass
+
     def complete(self, messages: tuple[ModelMessage, ...]) -> ModelResponse:
-        return self._complete(messages)
+        try:
+            return self._complete(messages)
+        except Exception as error:
+            self._log_cognition_failure(error, False)
+            raise
 
     def complete_structured(
         self,
@@ -971,4 +986,8 @@ class NativeWorldCognitionModel:
     ) -> ModelResponse:
         if name not in {"cognition_decision", "cognition_decision_json_repair"}:
             raise RuntimeError("unsupported native Minecraft request name")
-        return self._complete(messages, response_format=authority)
+        try:
+            return self._complete(messages, response_format=authority)
+        except Exception as error:
+            self._log_cognition_failure(error, True)
+            raise
