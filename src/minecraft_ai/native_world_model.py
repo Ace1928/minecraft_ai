@@ -30,7 +30,7 @@ from .models import (
 MODEL_ID = "erais-native-qwen3"
 MAX_PROMPT_BYTES = 2048
 MAX_OUTPUT_TOKENS = 128
-TARGET_PROMPT_TOKENS = 256
+TARGET_PROMPT_TOKENS = 384
 _RUNTIME_ID = re.compile(r"[0-9a-f]{32}\Z")
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1"}
